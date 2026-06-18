@@ -1,13 +1,12 @@
 Delete from Cloudinary  (Done)
 Direct Sign-Up (Auto Login After Registration)  (Done)  
-Access Token and Refresh Token 
+
 Redux
 
 
 Custom Hooks 
 
-
-
+Access Token and Refresh Token 
 Atoms and Molecules (Atomic Design Pattern)
 SOLID Principles
 React Optimization Techniques
