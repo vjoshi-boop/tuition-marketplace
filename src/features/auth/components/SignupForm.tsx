@@ -18,10 +18,22 @@ import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 
 
+import apiService from "@/services/api.service";
+import FormLabel from "@/atoms/Label";
+import FormInput from "@/atoms/Input";
+import FormSelect from "@/atoms/Select";
+import Button from "@/atoms/Button";
+
+
+type RegisterResponse = {
+  success: boolean;
+  message: string;
+};
+
 export default function SignupForm() {
-  
-    const router = useRouter();
-    const [apiError, setApiError] = useState("");
+
+  const router = useRouter();
+  const [apiError, setApiError] = useState("");
   const [apiSuccess, setApiSuccess] = useState("");
 
 
@@ -49,40 +61,32 @@ export default function SignupForm() {
       setApiError("");
       setApiSuccess("");
 
-      const response = await fetch(
-        "/api/auth/register",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type":
-              "application/json",
-          },
-          body: JSON.stringify(data),
-        }
-      );
+      // const response = await fetch(
+      //   "/api/auth/register",
+      //   {
+      //     method: "POST",
+      //     headers: {
+      //       "Content-Type":
+      //         "application/json",
+      //     },
+      //     body: JSON.stringify(data),
+      //   }
+      // );
 
-      const result =
-        await response.json();
+      const result = await apiService.post<RegisterResponse, RegisterInput>("/api/auth/register", data);
+
+      // const result = await response.json();
 
 
       console.log(result);
 
-
-
-
-
-      if (!response.ok) {
+      if (result.success === false) {
         setApiError(
           result.message ||
-            "Registration failed"
+          "Registration failed"
         );
         return;
       }
-
-
-
-
-
 
       setApiSuccess(
         "Account created successfully."
@@ -90,27 +94,24 @@ export default function SignupForm() {
 
 
       const result2 = await signIn(
-              "credentials",
-              {
-                  email: data.email as string,
-                  password:
-                  data.password as string,
-                  redirect: false,
-              });
-      
+        "credentials",
+        {
+          email: data.email as string,
+          password:
+            data.password as string,
+          redirect: false,
+        });
 
-
-      if(result2?.error) {
+      if (result2?.error) {
         setApiError("Failed to sign in after registration.");
         return;
       }
 
       reset();
 
-
       setTimeout(() => {
         router.push("/dashboard");
-        }, 1500);
+      }, 1500);
 
 
     } catch {
@@ -140,17 +141,12 @@ export default function SignupForm() {
         className="space-y-5"
       >
         <div>
-          <label className="mb-2 block text-sm font-medium">
-            Email
-          </label>
-
-          <input
-            type="email"
+          <FormLabel htmlFor="email">Email </FormLabel>
+          <FormInput type="email"
             placeholder="john@example.com"
+            id="email"
             {...register("email")}
-            className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none transition focus:border-black"
           />
-
           {errors.email && (
             <p className="mt-1 text-sm text-red-500">
               {
@@ -162,17 +158,13 @@ export default function SignupForm() {
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium">
-            Password
-          </label>
+          <FormLabel htmlFor="password">Password </FormLabel>
 
-          <input
-            type="password"
+          <FormInput type="password"
             placeholder="********"
+            id="password"
             {...register("password")}
-            className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none transition focus:border-black"
           />
-
           {errors.password && (
             <p className="mt-1 text-sm text-red-500">
               {
@@ -184,14 +176,8 @@ export default function SignupForm() {
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium">
-            Role
-          </label>
-
-          <select
-            {...register("role")}
-            className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none transition focus:border-black"
-          >
+          <FormLabel htmlFor="role">Role </FormLabel>
+          <FormSelect id="role"   {...register("role")} error={errors.role?.message} >
             <option value={UserRole.PARENT}>
               Parent
             </option>
@@ -199,16 +185,8 @@ export default function SignupForm() {
             <option value={UserRole.TUTOR}>
               Tutor
             </option>
-          </select>
 
-          {errors.role && (
-            <p className="mt-1 text-sm text-red-500">
-              {
-                errors.role
-                  .message
-              }
-            </p>
-          )}
+          </FormSelect>
         </div>
 
         {apiError && (
@@ -223,15 +201,14 @@ export default function SignupForm() {
           </div>
         )}
 
-        <button
+        <Button
           type="submit"
-          disabled={isSubmitting}
-          className="w-full rounded-xl bg-black py-3 font-medium text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+          loading={isSubmitting}
+          loadingText="Creating Account..."
+          className="w-full font-medium hover:opacity-90"
         >
-          {isSubmitting
-            ? "Creating Account..."
-            : "Create Account"}
-        </button>
+          Create Account
+        </Button>
       </form>
     </div>
   );

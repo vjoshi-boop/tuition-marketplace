@@ -1,18 +1,34 @@
 "use client";
 
+import Button from "@/atoms/Button";
 import { signOut } from "next-auth/react";
+
+import { LogOut } from "lucide-react";
+import IconButton from "@/molecules/IconButton";
 
 export default function LogoutButton() {
   return (
-    <button
-      onClick={() =>
-        signOut({
-          callbackUrl: "/login",
-        })
-      }
-      className="rounded-lg bg-red-500 px-4 py-2 text-sm font-medium text-white hover:bg-red-600"
-    >
-      Logout
-    </button>
+
+
+
+
+
+    <IconButton onClick={() =>
+      signOut({
+        callbackUrl: "/login",
+      })
+
+    }
+
+      icon={<LogOut size={18} />}
+
+      variant="danger"     > Logout  </IconButton>
+
+
+
+
+
+
+
   );
 }

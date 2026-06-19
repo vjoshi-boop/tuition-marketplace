@@ -21,7 +21,7 @@ export const {
 } = NextAuth({
     session: {
         strategy: "jwt",
-         maxAge: 60, // 60 seconds = 1 minute
+         maxAge: 60 * 60, // 60 seconds = 1 minute
     },
 
     pages: {

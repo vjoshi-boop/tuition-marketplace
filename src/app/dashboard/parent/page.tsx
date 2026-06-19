@@ -5,15 +5,14 @@ import { connectDB } from "@/lib/db";
 import { TuitionCase } from "@/models/TuitionCase";
 
 import ParentDashboard from "@/features/parent-dashboard/ParentDashboard";
-import { console } from "inspector";
 
 type Props = {
-  searchParams: Promise<{
+  searchParams: {
     page?: string;
     title?: string;
     subject?: string;
     level?: string;
-  }>;
+  };
 };
 
 export default async function ParentDashboardPage({
@@ -22,18 +21,18 @@ export default async function ParentDashboardPage({
   const session = await auth();
 
   if (!session) {
-    redirect("/login");
+    return redirect("/login");
   }
 
   if (session.user.role !== "parent") {
-    redirect("/dashboard");
+    return redirect("/dashboard");
   }
 
-  const params = await searchParams;
+  const params = searchParams;
 
   const page = Number(params.page || 1);
 
-  const limit = 10;
+  const limit = 3;
 
   const skip = (page - 1) * limit;
 
@@ -71,18 +70,28 @@ export default async function ParentDashboardPage({
 
       TuitionCase.countDocuments(query),
 
-      
+
     ]);
 
+
+  console.log("randering with cases:");
+
+
   return (
-    <ParentDashboard
-      cases={JSON.parse(
-        JSON.stringify(cases)
-      )}
-      page={page}
-      totalCases={totalCases}
-      limit={limit}
-    />
+
+    <>
+      <ParentDashboard
+        cases={JSON.parse(
+          JSON.stringify(cases)
+        )}
+        page={page}
+        totalCases={totalCases}
+        limit={limit}
+        title={params.title || ""}
+        subject={params.subject || ""}
+        level={params.level || ""}
+      />
+    </>
   );
 }
 

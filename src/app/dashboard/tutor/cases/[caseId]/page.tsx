@@ -26,13 +26,13 @@ export default async function TutorCasePage({
   const session = await auth();
 
   if (!session) {
-    redirect("/login");
+    return redirect("/login");
   }
 
   if (
     session.user.role !== "tutor"
   ) {
-    redirect("/dashboard");
+    return redirect("/dashboard");
   }
 
   await connectDB();

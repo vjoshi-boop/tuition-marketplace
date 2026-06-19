@@ -13,14 +13,22 @@ import { Invitation } from "@/models/Invitation";
 
 import CaseDetails from "@/features/cases/components/CaseDetails";
 
+
+
+
+
 type Props = {
   params: Promise<{
     caseId: string;
+  }>;
+  searchParams: Promise<{
+    page?: string;
   }>;
 };
 
 export default async function CaseDetailsPage({
   params,
+    searchParams,
 }: Props) {
   const { caseId } =
     await params;
@@ -29,14 +37,14 @@ export default async function CaseDetailsPage({
     await auth();
 
   if (!session) {
-    redirect("/login");
+    return redirect("/login");
   }
 
   if (
     session.user.role !==
     "parent"
   ) {
-    redirect("/dashboard");
+    return redirect("/dashboard");
   }
 
   await connectDB();
@@ -50,9 +58,33 @@ export default async function CaseDetailsPage({
     notFound();
   }
 
-  const tutorProfiles =
-    await TutorProfile.find()
-      .lean();
+
+
+  const page =
+    Number(
+      (await searchParams).page
+    ) || 1;
+
+  const limit = 2;
+
+  const skip =
+    (page - 1) * limit;
+
+    const totalTutors =
+  await TutorProfile.countDocuments();
+
+const tutorProfiles =
+  await TutorProfile.find()
+    .skip(skip)
+    .limit(limit)
+    .lean();
+
+
+const totalPages =
+  Math.ceil(
+    totalTutors / limit
+  );
+
 
   const invitations =
     await Invitation.find({
@@ -90,13 +122,31 @@ export default async function CaseDetailsPage({
     );
 
   return (
-    <CaseDetails
+ 
+
+    <>
+
+{/* 
+   <CaseDetails
       tuitionCase={JSON.parse(
         JSON.stringify(
           tuitionCase
         )
       )}
       tutors={tutorsWithStatus}
-    />
+    /> */}
+
+
+    
+    <CaseDetails
+  tuitionCase={JSON.parse(
+    JSON.stringify(tuitionCase)
+  )}
+  tutors={tutorsWithStatus}
+  currentPage={page}
+  totalPages={totalPages}
+/>
+    
+    </>
   );
 }

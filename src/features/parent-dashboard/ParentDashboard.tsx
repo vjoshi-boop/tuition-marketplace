@@ -9,6 +9,9 @@ type Props = {
   page: number;
   totalCases: number;
   limit: number;
+  title: string;
+  subject: string;
+  level: string;
 };
 
 export default function ParentDashboard({
@@ -16,6 +19,9 @@ export default function ParentDashboard({
   page,
   totalCases,
   limit,
+  title,
+  subject,
+  level,
 }: Props) {
   return (
     <div className="space-y-8">
@@ -46,6 +52,11 @@ export default function ParentDashboard({
         currentPage={page}
         totalItems={totalCases}
         pageSize={limit}
+
+        title={title}
+        subject={subject}
+        level={level}
+
       />
     </div>
   );

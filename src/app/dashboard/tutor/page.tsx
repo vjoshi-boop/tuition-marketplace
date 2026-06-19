@@ -19,11 +19,11 @@ export default async function TutorDashboardPage() {
   const session = await auth();
 
   if (!session) {
-    redirect("/login");
+    return redirect("/login");
   }
 
   if (session.user.role !== "tutor") {
-    redirect("/dashboard");
+    return redirect("/dashboard");
   }
 
   await connectDB();
@@ -33,7 +33,7 @@ export default async function TutorDashboardPage() {
   });
 
   if (!user) {
-    redirect("/login");
+    return redirect("/login");
   }
 
   const profile =

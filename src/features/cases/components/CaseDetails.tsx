@@ -3,6 +3,8 @@ import Link from "next/link";
 import DocumentsSection from "./DocumentsSection";
 import InvitedTutorsSection from "./InvitedTutorsSection";
 
+import Pagination from "./Pagination";
+
 type Tutor = {
   _id: string;
   displayName: string;
@@ -23,11 +25,17 @@ type Props = {
   };
 
   tutors: Tutor[];
+
+    currentPage: number;
+
+  totalPages: number;
 };
 
 export default function CaseDetails({
   tuitionCase,
   tutors,
+  currentPage,
+  totalPages
 }: Props) {
   return (
     <div className="space-y-8">
@@ -82,8 +90,8 @@ export default function CaseDetails({
         </div>
       </section>
 
-      <DocumentsSection 
-      
+      <DocumentsSection
+
         caseId={tuitionCase._id}
         canUpload={true}
       />
@@ -92,6 +100,14 @@ export default function CaseDetails({
         caseId={tuitionCase._id}
         tutors={tutors}
       />
+
+      <Pagination
+  currentPage={currentPage}
+  totalPages={totalPages}
+/>
+
+
+
     </div>
   );
 }

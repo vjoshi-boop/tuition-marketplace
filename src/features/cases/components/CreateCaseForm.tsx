@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-
-import { useForm } from "react-hook-form";
+import {
+  useForm,
+  useWatch,
+} from "react-hook-form";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -14,13 +16,15 @@ import {
 import {
   SUBJECT_OPTIONS,
   LEVEL_OPTIONS,
-
-  BUDGET_OPTIONS,
 } from "@/constants/case-options";
 
 import { useRouter } from "next/navigation";
 
 import { toast } from "sonner";
+import Button from "@/atoms/Button";
+import FormLabel from "@/atoms/Label";
+import FormInput from "@/atoms/Input";
+import FormSelect from "@/atoms/Select";
 
 export default function CreateCaseForm() {
   const router = useRouter();
@@ -28,16 +32,34 @@ export default function CreateCaseForm() {
   const [loading, setLoading] =
     useState(false);
 
+
+
   const {
     register,
     handleSubmit,
+    control,
+    setValue,
     formState: { errors },
   } = useForm<CreateCaseInput>({
-    resolver  : zodResolver(
+    resolver: zodResolver(
       CreateCaseSchema
-    )as any  ,
-   
+    ) as any,
+    defaultValues: {
+      budgetPerHour: 50,
+    },
   });
+
+
+  const budgetValue =
+    useWatch({
+      control,
+      name: "budgetPerHour",
+    }) || 0;
+
+
+
+
+
 
   async function onSubmit(
     values: CreateCaseInput
@@ -63,7 +85,7 @@ export default function CreateCaseForm() {
       if (!response.ok) {
         toast.error(
           data.message ||
-            "Failed to create case"
+          "Failed to create case"
         );
 
         return;
@@ -90,22 +112,21 @@ export default function CreateCaseForm() {
   return (
     <form
       onSubmit={handleSubmit(
-        onSubmit 
+        onSubmit
       )}
       className="space-y-6 rounded-2xl border bg-white p-8"
     >
       {/* Title */}
 
       <div>
-        <label className="mb-2 block text-sm font-medium">
-          Title
-        </label>
 
-        <input
+        <FormLabel htmlFor="title" >Title</FormLabel>
+
+        <FormInput
           {...register("title")}
-          className="w-full rounded-xl border px-4 py-3"
           placeholder="Need Math Tutor"
-        />
+          id="title"
+        ></FormInput>
 
         <p className="mt-1 text-sm text-red-500">
           {errors.title?.message}
@@ -115,13 +136,16 @@ export default function CreateCaseForm() {
       {/* Subject */}
 
       <div>
-        <label className="mb-2 block text-sm font-medium">
-          Subject
-        </label>
 
-        <select
+        <FormLabel htmlFor="subject" >Subject</FormLabel>
+
+        <FormSelect
           {...register("subject")}
-          className="w-full rounded-xl border px-4 py-3"
+
+          id="subject"
+
+          error={errors.subject
+            ?.message}
         >
           <option value="">
             Select Subject
@@ -137,26 +161,24 @@ export default function CreateCaseForm() {
               </option>
             )
           )}
-        </select>
 
-        <p className="mt-1 text-sm text-red-500">
-          {
-            errors.subject
-              ?.message
-          }
-        </p>
+        </FormSelect>
+
       </div>
 
       {/* Level */}
 
       <div>
-        <label className="mb-2 block text-sm font-medium">
-          Level
-        </label>
 
-        <select
+        <FormLabel htmlFor="level" >Level</FormLabel>
+
+
+        <FormSelect
           {...register("level")}
-          className="w-full rounded-xl border px-4 py-3"
+
+          id="level"
+
+          error={errors.level?.message}
         >
           <option value="">
             Select Level
@@ -172,25 +194,22 @@ export default function CreateCaseForm() {
               </option>
             )
           )}
-        </select>
 
-        <p className="mt-1 text-sm text-red-500">
-          {errors.level?.message}
-        </p>
+        </FormSelect>
+
       </div>
 
       {/* Location */}
 
       <div>
-        <label className="mb-2 block text-sm font-medium">
-          Location
-        </label>
 
-        <input
+        <FormLabel htmlFor="location" >Location</FormLabel>
+
+        <FormInput
           {...register("location")}
-          className="w-full rounded-xl border px-4 py-3"
           placeholder="Remote"
-        />
+          id="location"
+        ></FormInput>
 
         <p className="mt-1 text-sm text-red-500">
           {
@@ -202,7 +221,7 @@ export default function CreateCaseForm() {
 
       {/* Budget */}
 
-      <div>
+      {/* <div>
         <label className="mb-2 block text-sm font-medium">
           Budget Per Hour
         </label>
@@ -236,19 +255,97 @@ export default function CreateCaseForm() {
               ?.message
           }
         </p>
+      </div> */}
+
+      <div>
+
+        <FormLabel htmlFor="budgetPerHour" >Budget Per Hour</FormLabel>
+
+        <div className="flex items-center overflow-hidden rounded-xl border">
+          <button
+            type="button"
+            onClick={() =>
+              setValue(
+                "budgetPerHour",
+                Math.max(
+                  0,
+                  Number(budgetValue) - 10
+                ),
+                {
+                  shouldValidate: true,
+                }
+              )
+            }
+            className="border-r px-4 py-3 text-lg font-semibold"
+          >
+            -
+          </button>
+
+            
+
+
+          {/* <input
+            id="budgetPerHour"
+            type="number"
+            {...register(
+              "budgetPerHour",
+              {
+                valueAsNumber: true,
+              }
+            )}
+            className="w-full px-4 py-3 text-center outline-none"
+          
+          /> */}
+
+           <FormInput
+         type="number"
+            {...register(
+              "budgetPerHour",
+              {
+                valueAsNumber: true,
+              }
+            )}
+              className="text-center outline-none border-none"
+           placeholder="Enter budget"
+           id="budgetPerHour"
+        ></FormInput>
+
+          <button
+            type="button"
+            onClick={() =>
+              setValue(
+                "budgetPerHour",
+                Number(budgetValue) + 10,
+                {
+                  shouldValidate: true,
+                }
+              )
+            }
+            className="border-l px-4 py-3 text-lg font-semibold"
+          >
+            +
+          </button>
+
+
+
+
+
+        </div>
+
+        <p className="mt-1 text-sm text-red-500">
+          {errors.budgetPerHour?.message}
+        </p>
       </div>
 
-    
 
-      <button
+      <Button
         type="submit"
-        disabled={loading}
-        className="w-full rounded-xl bg-black py-3 text-white"
+        loading={loading}
+        loadingText="Creating..."
+        className="w-full"
       >
-        {loading
-          ? "Creating..."
-          : "Create Case"}
-      </button>
+        Create Case
+      </Button>
     </form>
   );
 }

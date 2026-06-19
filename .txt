@@ -1,18 +1,14 @@
 Delete from Cloudinary  (Done)
 Direct Sign-Up (Auto Login After Registration)  (Done)  
+Redux  (Done) in one feature
+Custom Hooks (One hook is aadded for file and form data upload ) 
 
-Redux
+ 
+Atoms and Molecules (Atomic Design Pattern)  
+SOLID Principles 
 
-
-Custom Hooks 
-
-Access Token and Refresh Token 
-Atoms and Molecules (Atomic Design Pattern)
-SOLID Principles
-React Optimization Techniques
-DevTools and Web Vitals
-
-
-
+(Made Atom and Molecules and learn the Principles)
+ 
 
 Aniket sir review 
+

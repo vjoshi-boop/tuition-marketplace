@@ -32,12 +32,12 @@ export default async function DashboardPage() {
   const session = await auth();
 
   if (!session) {
-    redirect("/login");
+    return redirect("/login");
   }
 
   if (session.user.role === "parent") {
-    redirect("/dashboard/parent");
+    return redirect("/dashboard/parent");
   }
 
-  redirect("/dashboard/tutor");
+  return redirect("/dashboard/tutor");
 }

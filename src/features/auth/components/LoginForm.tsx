@@ -10,12 +10,15 @@ import { useRouter } from "next/navigation";
 import { LoginSchema } from "@/validations/auth.validations";
 
 import Link from "next/link";
+import FormLabel from "@/atoms/Label";
+import FormInput from "@/atoms/Input";
+import Button from "@/atoms/Button";
 
 
 
 export default function LoginForm() {
 
-    const router = useRouter();
+  const router = useRouter();
 
   const [loading, setLoading] = useState(false);
 
@@ -42,41 +45,36 @@ export default function LoginForm() {
 
 
       const validationResult =
-  LoginSchema.safeParse(payload);
+        LoginSchema.safeParse(payload);
 
-if (!validationResult.success) {
-  const errors =
-    validationResult.error.flatten().fieldErrors;
+      if (!validationResult.success) {
+        const errors =
+          validationResult.error.flatten().fieldErrors;
 
-  setError(
-    errors.email?.[0] ||
-      errors.password?.[0] ||
-      "Invalid input"
-  );
+        setError(
+          errors.email?.[0] ||
+          errors.password?.[0] ||
+          "Invalid input"
+        );
 
-  return;
-}
+        return;
+      }
 
-    const result = await signIn(
+      const result = await signIn(
         "credentials",
         {
-            email: payload.email as string,
-            password:
+          email: payload.email as string,
+          password:
             payload.password as string,
-            redirect: false,
+          redirect: false,
         });
 
-         
-        console.log(result);
-
-        if (result?.error) {
+      if (result?.error) {
         setError(
-            "Invalid email or password"
+          "Invalid email or password"
         );
         return;
-        }
-
-
+      }
 
       setSuccess(
         "Login successful"
@@ -114,31 +112,30 @@ if (!validationResult.success) {
         className="space-y-5"
       >
         <div>
-          <label className="mb-2 block text-sm font-medium">
-            Email
-          </label>
 
-          <input
-            type="email"
+          <FormLabel htmlFor="email">Email </FormLabel>
+
+          <FormInput type="email"
             name="email"
+            id="email"
             className="w-full rounded-xl border px-4 py-3"
             placeholder="john@example.com"
-            required
-          />
+            required />
+
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium">
-            Password
-          </label>
 
-          <input
+          <FormLabel htmlFor="password">Password </FormLabel>
+
+          <FormInput
             type="password"
             name="password"
-            className="w-full rounded-xl border px-4 py-3"
+            id="password"
             placeholder="********"
             required
           />
+
         </div>
 
         {error && (
@@ -152,38 +149,33 @@ if (!validationResult.success) {
             {success}
           </div>
         )}
-
-        <button
+        <Button
           type="submit"
-          disabled={loading}
-          className="w-full rounded-xl bg-black py-3 text-white disabled:opacity-50"
+          loading={loading}
+          loadingText="Signing In..."
+           className="w-full font-medium hover:opacity-90"
         >
-          {loading
-            ? "Signing In..."
-            : "Sign In"}
-        </button>
+          Sign In
+        </Button>
 
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-200" />
-            </div>
-
-            <div className="relative flex justify-center">
-              <span className="bg-white px-3 text-sm text-slate-500">
-                OR
-              </span>
-            </div>
+        <div className="relative">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t border-slate-200" />
           </div>
 
-          <Link
-            href="/signup"
-            className="block w-full rounded-xl border border-slate-300 py-3 text-center font-medium hover:bg-slate-50"
-          >
-            Create New Account
-          </Link>
+          <div className="relative flex justify-center">
+            <span className="bg-white px-3 text-sm text-slate-500">
+              OR
+            </span>
+          </div>
+        </div>
 
-
-
+        <Link
+          href="/signup"
+          className="block w-full rounded-xl border border-slate-300 py-3 text-center font-medium hover:bg-slate-50"
+        >
+          Create New Account
+        </Link>
 
       </form>
     </div>

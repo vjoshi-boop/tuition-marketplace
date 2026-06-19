@@ -7,6 +7,10 @@ import {
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import Button from "@/atoms/Button";
+import FormInput from "@/atoms/Input";
+import FormLabel from "@/atoms/Label";
+
 import {
   TutorProfileSchema,
   TutorProfileInput,
@@ -108,8 +112,6 @@ export default function TutorProfileForm({
     await response.json();
 
 
- debugger;
-
   if (!response.ok) {
     toast.error(
       data.message ||
@@ -152,25 +154,21 @@ export default function TutorProfileForm({
       {/* Display Name */}
 
       <div>
-        <label className="mb-2 block text-sm font-medium">
+        <FormLabel htmlFor="displayName">
           Display Name
-        </label>
+        </FormLabel>
 
-        <input
-          {...register(
-            "displayName"
-          )}
+        <FormInput
+          id="displayName"
+          {...register("displayName")}
           type="text"
           placeholder="John Tan"
-          className="w-full rounded-xl border px-4 py-3"
+          className="w-full"
         />
 
         {errors.displayName && (
           <p className="mt-1 text-sm text-red-500">
-            {
-              errors.displayName
-                .message
-            }
+            {errors.displayName.message}
           </p>
         )}
       </div>
@@ -179,58 +177,39 @@ export default function TutorProfileForm({
 
       <div>
         <div className="mb-3 flex items-center justify-between">
-          <label className="text-sm font-medium">
-            Qualifications
-          </label>
+          <FormLabel>Qualifications</FormLabel>
 
-          <button
+          <Button
             type="button"
-            onClick={() =>
-              appendQualification(
-                ""
-              )
-            }
-            className="rounded-lg border px-3 py-1 text-sm"
+            variant="secondary"
+            className="rounded-lg px-3 py-1 text-sm"
+            onClick={() => appendQualification("")}
           >
             Add
-          </button>
+          </Button>
         </div>
 
         <div className="space-y-3">
-          {qualificationFields.map(
-            (
-              field,
-              index
-            ) => (
-              <div
-                key={field.id}
-                className="flex gap-2"
-              >
-                <input
-                  {...register(
-                    `qualifications.${index}`
-                  )}
-                  placeholder="BSc Mathematics, NUS"
-                  className="w-full rounded-xl border px-4 py-3"
-                />
+          {qualificationFields.map((field, index) => (
+            <div key={field.id} className="flex gap-2">
+              <FormInput
+                {...register(`qualifications.${index}`)}
+                placeholder="BSc Mathematics, NUS"
+                className="w-full"
+              />
 
-                {qualificationFields.length >
-                  1 && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      removeQualification(
-                        index
-                      )
-                    }
-                    className="rounded-lg border px-3"
-                  >
-                    Remove
-                  </button>
-                )}
-              </div>
-            )
-          )}
+              {qualificationFields.length > 1 && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="rounded-lg px-3"
+                  onClick={() => removeQualification(index)}
+                >
+                  Remove
+                </Button>
+              )}
+            </div>
+          ))}
         </div>
 
         {errors.qualifications && (
@@ -248,56 +227,39 @@ export default function TutorProfileForm({
 
       <div>
         <div className="mb-3 flex items-center justify-between">
-          <label className="text-sm font-medium">
-            Experiences
-          </label>
+          <FormLabel>Experiences</FormLabel>
 
-          <button
+          <Button
             type="button"
-            onClick={() =>
-              appendExperience("")
-            }
-            className="rounded-lg border px-3 py-1 text-sm"
+            variant="secondary"
+            className="rounded-lg px-3 py-1 text-sm"
+            onClick={() => appendExperience("")}
           >
             Add
-          </button>
+          </Button>
         </div>
 
         <div className="space-y-3">
-          {experienceFields.map(
-            (
-              field,
-              index
-            ) => (
-              <div
-                key={field.id}
-                className="flex gap-2"
-              >
-                <input
-                  {...register(
-                    `experiences.${index}`
-                  )}
-                  placeholder="3 years teaching Secondary Math"
-                  className="w-full rounded-xl border px-4 py-3"
-                />
+          {experienceFields.map((field, index) => (
+            <div key={field.id} className="flex gap-2">
+              <FormInput
+                {...register(`experiences.${index}`)}
+                placeholder="3 years teaching Secondary Math"
+                className="w-full"
+              />
 
-                {experienceFields.length >
-                  1 && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      removeExperience(
-                        index
-                      )
-                    }
-                    className="rounded-lg border px-3"
-                  >
-                    Remove
-                  </button>
-                )}
-              </div>
-            )
-          )}
+              {experienceFields.length > 1 && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="rounded-lg px-3"
+                  onClick={() => removeExperience(index)}
+                >
+                  Remove
+                </Button>
+              )}
+            </div>
+          ))}
         </div>
 
         {errors.experiences && (
@@ -313,17 +275,15 @@ export default function TutorProfileForm({
 
       {/* Submit */}
 
-      <button
+      <Button
         type="submit"
         disabled={isSubmitting}
-        className="w-full rounded-xl bg-black py-3 text-white disabled:opacity-50"
+        loading={isSubmitting}
+        loadingText="Saving..."
+        className="w-full"
       >
-        {isSubmitting
-          ? "Saving..."
-          : isEditMode
-          ? "Update Profile"
-          : "Create Profile"}
-      </button>
+        {isEditMode ? "Update Profile" : "Create Profile"}
+      </Button>
     </form>
   );
 }
